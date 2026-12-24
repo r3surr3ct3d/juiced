@@ -110,6 +110,9 @@ Shader::Shader(const uint32_t *code, uint32_t cubeMask) {
     if(clampPixelColours)
         source=std::regex_replace(source,std::regex("(#define ps_[^ \\n]+) (io_10_[0-9]+)"),"$1 (clamp($2,0.0,1.0))");
     // Pixel math requires high precision for the game's large world-space values.
+    if (auto p = source.find("precision mediump float;"); p != std::string::npos)
+        source.replace(p, strlen("precision mediump float;"), "precision highp float;");
+    // GLSL ES 3.00 defines no default precision for 3D/shadow/array samplers (ARM Mali fails with S0032).
     if (auto p = source.find("precision mediump int;"); p != std::string::npos)
         source.replace(p, strlen("precision mediump int;"),
                        "precision mediump int;\n"
