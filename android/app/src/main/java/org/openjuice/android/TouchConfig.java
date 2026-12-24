@@ -27,17 +27,17 @@ final class TouchConfig {
     "Next page",
     "Paint purchase (0)",
     "Q",
-    "E"
+    "W"
   };
   static final String[] SHORT = {
     "◀", "▶", "Gas", "Brake", "Select", "Back", "NOS", "H.Brake", "Gear +", "Gear −", "View",
-    "Reverse", "◀", "▶", "▲", "▼", "Tab", "Pg Up", "Pg Dn", "0", "Q", "E"
+    "Reverse", "◀", "▶", "▲", "▼", "Tab", "Pg Up", "Pg Dn", "0", "Q", "W"
   };
   // 1000..1011 are logical driving actions, resolved by the native active map.
   // 45 = KeyEvent.KEYCODE_Q, 33 = KeyEvent.KEYCODE_E
   static final int[][] KEYS = {
     {1000}, {1001}, {1002}, {1003}, {66}, {111}, {1006}, {1007}, {1008}, {1009}, {1010}, {1011},
-    {21}, {22}, {19}, {20}, {61}, {92}, {93}, {7}, {45}, {33}
+    {21}, {22}, {19}, {20}, {61}, {92}, {93}, {7}, {45}, {51}
   };
   static final float[][] DRIVE = {
     {.08f, .82f},

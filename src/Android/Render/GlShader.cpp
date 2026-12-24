@@ -110,8 +110,15 @@ Shader::Shader(const uint32_t *code, uint32_t cubeMask) {
     if(clampPixelColours)
         source=std::regex_replace(source,std::regex("(#define ps_[^ \\n]+) (io_10_[0-9]+)"),"$1 (clamp($2,0.0,1.0))");
     // Pixel math requires high precision for the game's large world-space values.
-    if (auto p = source.find("precision mediump float;"); p != std::string::npos)
-        source.replace(p, strlen("precision mediump float;"), "precision highp float;");
+    if (auto p = source.find("precision mediump int;"); p != std::string::npos)
+        source.replace(p, strlen("precision mediump int;"),
+                       "precision mediump int;\n"
+                       "precision mediump sampler2D;\n"
+                       "precision mediump sampler3D;\n"
+                       "precision mediump samplerCube;\n"
+                       "precision highp sampler2DShadow;\n"
+                       "precision highp samplerCubeShadow;\n"
+                       "precision mediump sampler2DArray;");
     // MojoShader's ES profile declares fog as vec4 even though the legacy output is scalar.
     source = std::regex_replace(source, std::regex("(#define vs_o(?:Fog|[0-9]+) io_11_[0-9]+)(\\n)"), "$1.x$2");
     // D3D LOG takes abs(source) and has a finite limit at zero.
