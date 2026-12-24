@@ -12,12 +12,16 @@ final class TouchView extends View {
   private final Paint paint = new Paint(3);
   private final TouchState state;
   private int drag = -1;
+  private boolean gameDriving = false;
+  private boolean manualOverride = false;
+  private int togglePointer = -1;
 
   TouchView(Context c, TouchConfig config, boolean editing, TouchState.Sink sink) {
     super(c);
     this.config = config;
     this.editing = editing;
     this.driving = editing;
+    this.gameDriving = editing;
     state = new TouchState(sink);
     setContentDescription(
         editing ? "Touch layout preview. Drag buttons to reposition." : "On-screen game controls");
@@ -25,11 +29,19 @@ final class TouchView extends View {
   }
 
   void clear() {
+    togglePointer = -1;
     state.clear();
     invalidate();
   }
 
   void driving(boolean value) {
+    if (!editing && gameDriving == value && !manualOverride && driving == value) return;
+    gameDriving = value;
+    manualOverride = false;
+    applyDriving(value);
+  }
+
+  private void applyDriving(boolean value) {
     if (driving != value) {
       clear();
       driving = value;
@@ -37,6 +49,24 @@ final class TouchView extends View {
       if (selection != null) selection.accept(-1);
       invalidate();
     }
+  }
+
+  private float toggleR() {
+    return Math.min(getWidth(), getHeight()) * .048f;
+  }
+
+  private float toggleX() {
+    return Math.max(toggleR() + Ui.dp(getContext(), 6), getWidth() * .065f);
+  }
+
+  private float toggleY() {
+    return Math.max(toggleR() + Ui.dp(getContext(), 6), getHeight() * .11f);
+  }
+
+  private boolean hitToggle(float px, float py) {
+    float dx = px - toggleX(), dy = py - toggleY();
+    float hr = toggleR() * 1.35f;
+    return dx * dx + dy * dy <= hr * hr;
   }
 
   private float radius(int i) {
@@ -123,6 +153,26 @@ final class TouchView extends View {
       paint.setTextSize(Math.min(Ui.dp(getContext(), 14), r * .45f));
       c.drawText(label, x(i), y(i) - (paint.ascent() + paint.descent()) / 2, paint);
     }
+
+    if (!editing) {
+      float tx = toggleX(), ty = toggleY(), tr = toggleR();
+      paint.setStyle(Paint.Style.FILL);
+      paint.setColor(manualOverride ? 0xff3b281c : 0xff202a30);
+      paint.setAlpha((int) (255 * Math.min(.85f, config.opacity + .1f)));
+      c.drawCircle(tx, ty, tr, paint);
+      paint.setStyle(Paint.Style.STROKE);
+      paint.setStrokeWidth(Ui.dp(getContext(), manualOverride ? 2 : 1));
+      paint.setColor(manualOverride ? Ui.ORANGE : 0xffe8eee9);
+      paint.setAlpha(220);
+      c.drawCircle(tx, ty, tr, paint);
+      paint.setStyle(Paint.Style.FILL);
+      paint.setColor(Ui.WHITE);
+      paint.setAlpha(235);
+      paint.setTextAlign(Paint.Align.CENTER);
+      paint.setTypeface(Typeface.create("sans-serif-medium", 0));
+      paint.setTextSize(Math.min(Ui.dp(getContext(), 12), tr * .48f));
+      c.drawText(driving ? "Menu" : "Drive", tx, ty - (paint.ascent() + paint.descent()) / 2, paint);
+    }
   }
 
   @Override
@@ -150,13 +200,25 @@ final class TouchView extends View {
       invalidate();
       return true;
     }
-    if (kind == MotionEvent.ACTION_UP || kind == MotionEvent.ACTION_POINTER_UP)
-      state.release(e.getPointerId(index));
-    else
+    int pid = e.getPointerId(index);
+    if ((kind == MotionEvent.ACTION_DOWN || kind == MotionEvent.ACTION_POINTER_DOWN)
+        && hitToggle(e.getX(index), e.getY(index))) {
+      togglePointer = pid;
+      manualOverride = true;
+      applyDriving(!driving);
+      return true;
+    }
+    if (kind == MotionEvent.ACTION_UP || kind == MotionEvent.ACTION_POINTER_UP) {
+      if (pid == togglePointer) togglePointer = -1;
+      else state.release(pid);
+    } else {
       for (int i = 0; i < e.getPointerCount(); i++) {
+        int id = e.getPointerId(i);
+        if (id == togglePointer) continue;
         int slot = hit(e.getX(i), e.getY(i));
-        state.update(e.getPointerId(i), slot < 0 ? -1 : action(slot));
+        state.update(id, slot < 0 ? -1 : action(slot));
       }
+    }
     invalidate();
     return true;
   }

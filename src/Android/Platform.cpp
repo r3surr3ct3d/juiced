@@ -159,6 +159,7 @@ Settings Settings::defaults(const LaunchOptions &options) {
     s.antialiasing = 0;
     s.shaders = 3;
     s.audioFlags = 4 | 32;
+    s.widescreen = 1;
     readSettings(s);
     readNativeSettings(s);
     applyNativeGraphicsOptions(s,options);

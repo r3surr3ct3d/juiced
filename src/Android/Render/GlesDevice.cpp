@@ -480,7 +480,7 @@ void GlesDevice::endFrame() {
 void GlesDevice::resize(uint32_t width, uint32_t height) {
     if (!width || !height)
         return;
-    float scale = std::min({1.f, 1280.f / width, 720.f / height});
+    float scale = std::min({1.f, 1920.f / width, 1080.f / height});
     uint32_t w = std::max(1u, uint32_t(width * scale)), h = std::max(1u, uint32_t(height * scale));
     if (p->backbuffer && p->w == w && p->h == h)
         return;
