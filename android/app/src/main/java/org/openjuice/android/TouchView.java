@@ -98,7 +98,7 @@ final class TouchView extends View {
   private int hit(float x, float y) {
     int nearest = -1;
     float distance = Float.MAX_VALUE;
-    for (int i = (driving ? 12 : TouchConfig.MENU.length) - 1; i >= 0; i--) {
+    for (int i = (driving ? TouchConfig.DRIVE.length : TouchConfig.MENU.length) - 1; i >= 0; i--) {
       float dx = x - x(i), dy = y - y(i);
       float hitRadius = editing ? Math.max(radius(i), Ui.dp(getContext(), 22)) : radius(i) * 1.14f;
       float d = dx * dx + dy * dy;
@@ -128,7 +128,7 @@ final class TouchView extends View {
           getHeight() / 2f,
           paint);
     }
-    for (int i = 0; i < (driving ? 12 : TouchConfig.MENU.length); i++) {
+    for (int i = 0; i < (driving ? TouchConfig.DRIVE.length : TouchConfig.MENU.length); i++) {
       int a = action(i);
       boolean down = state.held(a);
       float r = radius(i);

@@ -25,16 +25,19 @@ final class TouchConfig {
     "Menu extra (Tab)",
     "Previous page",
     "Next page",
-    "Paint purchase (0)"
+    "Paint purchase (0)",
+    "Q",
+    "E"
   };
   static final String[] SHORT = {
     "◀", "▶", "Gas", "Brake", "Select", "Back", "NOS", "H.Brake", "Gear +", "Gear −", "View",
-    "Reverse", "◀", "▶", "▲", "▼", "Tab", "Pg Up", "Pg Dn", "0"
+    "Reverse", "◀", "▶", "▲", "▼", "Tab", "Pg Up", "Pg Dn", "0", "Q", "E"
   };
   // 1000..1011 are logical driving actions, resolved by the native active map.
+  // 45 = KeyEvent.KEYCODE_Q, 33 = KeyEvent.KEYCODE_E
   static final int[][] KEYS = {
     {1000}, {1001}, {1002}, {1003}, {66}, {111}, {1006}, {1007}, {1008}, {1009}, {1010}, {1011},
-    {21}, {22}, {19}, {20}, {61}, {92}, {93}, {7}
+    {21}, {22}, {19}, {20}, {61}, {92}, {93}, {7}, {45}, {33}
   };
   static final float[][] DRIVE = {
     {.08f, .82f},
@@ -48,8 +51,11 @@ final class TouchConfig {
     {.56f, .88f},
     {.44f, .88f},
     {.79f, .12f},
-    {.92f, .90f}
+    {.92f, .90f},
+    {.21f, .12f}, // Q
+    {.34f, .12f}  // E
   };
+  static final int[] DRIVE_ACTIONS = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20, 21};
   static final float[][] MENU = {
     {.08f, .72f},
     {.30f, .72f},
@@ -65,19 +71,19 @@ final class TouchConfig {
   static final int[] MENU_ACTIONS = {12, 13, 14, 15, 4, 5, 16, 17, 18, 19};
   static final float MIN_SIZE = .5f, MAX_SIZE = 3f;
   static final float[] DEFAULT_SIZES = {
-    1.45f, 1.45f, 1.45f, 1.45f, .8f, .8f, .8f, .8f, 1.4f, 1.4f, .8f, .9f
+    1.45f, 1.45f, 1.45f, 1.45f, .8f, .8f, .8f, .8f, 1.4f, 1.4f, .8f, .9f, .8f, .8f
   };
   final float[] sizes = DEFAULT_SIZES.clone();
   final float[] menuSizes = {1.4f, 1.4f, 1.4f, 1.4f, .85f, .85f, .8f, .8f, .8f, .8f};
   int visibility = 0;
   float size = 1, opacity = .65f;
-  final float[][] positions = new float[12][2];
-  final int[] actions = new int[12];
+  final float[][] positions = new float[DRIVE.length][2];
+  final int[] actions = new int[DRIVE.length];
 
   TouchConfig() {
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < DRIVE.length; i++) {
       positions[i] = DRIVE[i].clone();
-      actions[i] = i;
+      actions[i] = DRIVE_ACTIONS[i];
     }
   }
 
@@ -91,10 +97,10 @@ final class TouchConfig {
     c.visibility = (int) number(p, "visibility", 0, 0, 2);
     c.size = number(p, "size", 1, .75f, 1.35f);
     c.opacity = number(p, "opacity", .65f, .25f, .9f);
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < DRIVE.length; i++) {
       c.positions[i][0] = number(p, i + ".x", DRIVE[i][0], .04f, .96f);
       c.positions[i][1] = number(p, i + ".y", DRIVE[i][1], .08f, .92f);
-      c.actions[i] = (int) number(p, i + ".action", i, 0, ACTIONS.length - 1);
+      c.actions[i] = (int) number(p, i + ".action", DRIVE_ACTIONS[i], 0, ACTIONS.length - 1);
     }
     for (int i = 0; i < c.sizes.length; i++)
       c.sizes[i] = number(p, i + ".size", c.sizes[i] * c.size, MIN_SIZE, MAX_SIZE);
@@ -118,7 +124,7 @@ final class TouchConfig {
     p.setProperty("visibility", "" + visibility);
     p.setProperty("size", "1.0"); // Per-button sizes already include the legacy global scale.
     p.setProperty("opacity", "" + opacity);
-    for (int i = 0; i < 12; i++) {
+    for (int i = 0; i < DRIVE.length; i++) {
       p.setProperty(i + ".size", "" + sizes[i]);
       p.setProperty(i + ".x", "" + positions[i][0]);
       p.setProperty(i + ".y", "" + positions[i][1]);
